@@ -26,4 +26,4 @@ dgrr-tests: $(TEST_SRC) $(CORE_SRC)
 	$(CC) $(CFLAGS) -Itests $(TEST_SRC) $(CORE_SRC) -o $@ $(LDLIBS)
 
 clean:
-	rm -f dgrr dgrr-debug dgrr-tests
+	rm -f dgrr dgrr-debug dgrr-tests dgrr_test_*.trace

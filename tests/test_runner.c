@@ -106,6 +106,7 @@ int main(void) {
             printf("[PASS] %s: %s\n", g_tests[i].suite, g_tests[i].name);
         }
     }
-    printf("result: ok. %d passed; %d failed.\n", passed, failed);
+    printf("result: %s. %d passed; %d failed.\n", failed == 0 ? "ok" : "FAILED", passed,
+           failed);
     return failed == 0 ? 0 : 1;
 }
