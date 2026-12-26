@@ -11,18 +11,20 @@ TEST_SRC = tests/test_runner.c tests/test_model.c tests/test_trace.c tests/test_
 
 all: dgrr
 
-dgrr: $(SRC)
+HDR      = $(wildcard include/*.h)
+
+dgrr: $(SRC) $(HDR)
 	$(CC) $(CFLAGS) $(SRC) -o $@ $(LDLIBS)
 
 debug: dgrr-debug
 
-dgrr-debug: $(SRC)
+dgrr-debug: $(SRC) $(HDR)
 	$(CC) $(CFLAGS) $(DBGFLAGS) $(SRC) -o $@ $(LDLIBS)
 
 test: dgrr-tests
 	./dgrr-tests
 
-dgrr-tests: $(TEST_SRC) $(CORE_SRC)
+dgrr-tests: $(TEST_SRC) $(CORE_SRC) $(HDR) tests/test_runner.h
 	$(CC) $(CFLAGS) -Itests $(TEST_SRC) $(CORE_SRC) -o $@ $(LDLIBS)
 
 clean:
