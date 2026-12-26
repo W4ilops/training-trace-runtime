@@ -92,7 +92,7 @@ Loss aggregation uses Kahan compensated summation.
 
 Exit codes:
 - `0` success
-- `1` usage error
+- `1` usage error (including a learning rate that makes training diverge to NaN/inf; no trace is written)
 - `2` IO error
 - `3` trace validation failure
 - `4` divergence detected

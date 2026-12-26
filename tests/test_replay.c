@@ -98,10 +98,29 @@ static void rollback_matches_record_state(void) {
     remove(path);
 }
 
+static void train_rejects_diverging_learning_rate(void) {
+    /* lr = 10 makes the weights blow up to inf/NaN. train used to report
+     * OK and write a trace that its own validator then rejected. */
+    char path[128];
+    RuntimeContext ctx;
+    FILE *fp;
+    make_temp_path(path, sizeof(path), "train_nonfinite");
+    remove(path);
+    runtime_init(&ctx);
+    ASSERT(train_run(&ctx, 1000u, 10.0, 123456u, path) == DGRR_EXIT_USAGE);
+    fp = fopen(path, "rb");
+    if (fp != NULL) {
+        fclose(fp);
+        remove(path);
+    }
+    ASSERT(fp == NULL);
+}
+
 void register_test_replay(void) {
     RUN_TEST("test_replay", train_and_replay_200_steps);
     RUN_TEST("test_replay", replay_step_zero_boundary);
     RUN_TEST("test_replay", replay_step_last_boundary);
     RUN_TEST("test_replay", replay_step_out_of_bounds);
     RUN_TEST("test_replay", rollback_matches_record_state);
+    RUN_TEST("test_replay", train_rejects_diverging_learning_rate);
 }

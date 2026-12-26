@@ -101,6 +101,14 @@ int train_run(RuntimeContext *ctx, uint64_t steps, double lr, uint64_t seed,
         model_apply_gradient(&model, &grad, lr);
         records[i].w_after = model.w;
         records[i].b_after = model.b;
+        if (!isfinite(model.w) || !isfinite(model.b) || !isfinite(loss) ||
+            !isfinite(grad.grad_w) || !isfinite(grad.grad_b)) {
+            fprintf(stderr, "train: non-finite value at step %llu (lr too large?)\n",
+                    (unsigned long long)i);
+            free(records);
+            runtime_set_state(ctx, RUNTIME_STATE_ERROR);
+            return DGRR_EXIT_USAGE;
+        }
         kahan_add(loss, &loss_sum, &loss_compensation);
     }
     fill_header(&header, steps, lr, seed);
