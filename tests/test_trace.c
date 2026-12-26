@@ -24,6 +24,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -209,6 +210,31 @@ static void corrupt_record_data_rejected(void) {
     remove(path);
 }
 
+static void corrupt_reserved_header_rejected(void) {
+    /* Bytes 36..63 of the header (created_at, _reserved) are outside the
+     * header CRC and are only covered by file_crc32. */
+    char path[128];
+    TraceValidationResult res;
+    make_temp_path(path, sizeof(path), "trace_reserved");
+    ASSERT(write_sample_trace(path, 10) == 0);
+    ASSERT(trace_validate_path(path).error == TRACE_OK);
+    ASSERT(xor_byte(path, (long)offsetof(TraceHeader, _reserved) + 3L) == 0);
+    res = trace_validate_path(path);
+    ASSERT(res.error == TRACE_ERR_HEADER_CORRUPT);
+    remove(path);
+}
+
+static void corrupt_created_at_rejected(void) {
+    char path[128];
+    TraceValidationResult res;
+    make_temp_path(path, sizeof(path), "trace_created");
+    ASSERT(write_sample_trace(path, 10) == 0);
+    ASSERT(xor_byte(path, (long)offsetof(TraceHeader, created_at)) == 0);
+    res = trace_validate_path(path);
+    ASSERT(res.error == TRACE_ERR_HEADER_CORRUPT);
+    remove(path);
+}
+
 static void corrupt_magic_rejected(void) {
     char path[128];
     TraceValidationResult res;
@@ -357,6 +383,8 @@ void register_test_trace(void) {
     RUN_TEST("test_trace", truncated_file_rejected);
     RUN_TEST("test_trace", corrupt_record_crc_rejected);
     RUN_TEST("test_trace", corrupt_record_data_rejected);
+    RUN_TEST("test_trace", corrupt_reserved_header_rejected);
+    RUN_TEST("test_trace", corrupt_created_at_rejected);
     RUN_TEST("test_trace", corrupt_magic_rejected);
     RUN_TEST("test_trace", step_id_out_of_order_rejected);
     RUN_TEST("test_trace", nan_loss_rejected);

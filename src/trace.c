@@ -147,6 +147,9 @@ static uint32_t record_crc(const TraceRecord *rec) {
     return trace_crc32(rec, 64u);
 }
 
+static uint32_t normalized_file_crc(const TraceHeader *header,
+                                    const TraceRecord *records);
+
 static TraceValidationResult validation_result(TraceError err, uint64_t step,
                                                const char *message) {
     TraceValidationResult result;
@@ -333,6 +336,15 @@ TraceValidationResult trace_validate(const TraceHeader *header,
     stage4 = validate_stage4(header, records);
     if (stage4.error != TRACE_OK) {
         return stage4;
+    }
+    {
+        TraceHeader normalized = *header;
+        normalized.file_crc32 = 0u;
+        normalized.header_crc32 = 0u;
+        if (normalized_file_crc(&normalized, records) != header->file_crc32) {
+            return validation_result(TRACE_ERR_HEADER_CORRUPT, 0,
+                                     "file crc mismatch");
+        }
     }
     return validation_result(TRACE_OK, 0, "ok");
 }
