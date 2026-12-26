@@ -25,6 +25,7 @@
 #include "runtime.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,6 +55,11 @@ typedef struct {
 static int parse_u64(const char *value, uint64_t *out) {
     char *end = NULL;
     unsigned long long parsed;
+    /* strtoull accepts a leading '-' and silently wraps it ("-1" becomes
+     * 18446744073709551615), so require the value to start with a digit. */
+    if (value[0] < '0' || value[0] > '9') {
+        return -1;
+    }
     errno = 0;
     parsed = strtoull(value, &end, 10);
     if (errno != 0 || end == value || *end != '\0') {
@@ -68,7 +74,8 @@ static int parse_int(const char *value, int *out) {
     long parsed;
     errno = 0;
     parsed = strtol(value, &end, 10);
-    if (errno != 0 || end == value || *end != '\0') {
+    if (errno != 0 || end == value || *end != '\0' || parsed < 0 ||
+        parsed > INT_MAX) {
         return -1;
     }
     *out = (int)parsed;
