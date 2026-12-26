@@ -33,7 +33,7 @@
 
 static void make_temp_path(char *out, size_t size, const char *tag) {
     static unsigned int id = 0u;
-    snprintf(out, size, "/tmp/dgrr_%s_%u.trace", tag, id++);
+    snprintf(out, size, "dgrr_test_%s_%u.trace", tag, id++);
 }
 
 static int train_trace(const char *path, uint64_t steps) {
