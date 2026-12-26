@@ -1,0 +1,11 @@
+# Build outputs (see Makefile: all, debug, test)
+/dgrr
+/dgrr-debug
+/dgrr-tests
+
+# Objects and debug symbols
+*.o
+*.dSYM/
+
+# Traces written by local runs
+*.trace
