@@ -78,7 +78,7 @@ int ulp_distance_double(double a, double b) {
     }
     ai = double_to_ordered_i64(a);
     bi = double_to_ordered_i64(b);
-    diff = (ai >= bi) ? (uint64_t)(ai - bi) : (uint64_t)(bi - ai);
+    diff = (ai >= bi) ? (uint64_t)ai - (uint64_t)bi : (uint64_t)bi - (uint64_t)ai;
     if (diff > (uint64_t)INT_MAX) {
         return INT_MAX;
     }

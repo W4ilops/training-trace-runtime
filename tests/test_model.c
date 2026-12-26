@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 
+#include <limits.h>
 #include <math.h>
 
 #include "model.h"
@@ -64,8 +65,18 @@ static void kahan_stability_gap(void) {
     ASSERT(fabs(naive_large - kahan_large) > 0.0);
 }
 
+static void ulp_distance_opposite_signs(void) {
+    /* Values of opposite sign with magnitude >= 2.0 used to overflow the
+     * signed subtraction in ulp_distance_double (caught by UBSan). */
+    ASSERT(ulp_distance_double(3.0, -3.0) == INT_MAX);
+    ASSERT(ulp_distance_double(-3.0, 3.0) == INT_MAX);
+    ASSERT(ulp_distance_double(1e300, -1e300) == INT_MAX);
+    ASSERT(ulp_distance_double(0.0, -0.0) == 0);
+}
+
 void register_test_model(void) {
     RUN_TEST("test_model", gradient_known_values);
     RUN_TEST("test_model", update_reduces_loss);
     RUN_TEST("test_model", kahan_stability_gap);
+    RUN_TEST("test_model", ulp_distance_opposite_signs);
 }
